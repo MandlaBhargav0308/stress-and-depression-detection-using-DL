@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Early Distress Signal Screener</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --glass: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --neutral: #10b981;
+      --stress: #f59e0b;
+      --depression: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    .parallax-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.35; transition: transform 0.15s ease-out; }
+    .orb-1 { width: 480px; height: 480px; background: #4f46e5; top: -120px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: #0ea5e9; bottom: -100px; right: -80px; }
+    .grid-overlay {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    section { max-width: 980px; margin: 0 auto; padding: 6rem 1.5rem; }
+    .hero { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .badge {
+      display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--glass); font-size: 0.85rem;
+      color: var(--muted); margin-bottom: 1.5rem; backdrop-filter: blur(10px);
+    }
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.25rem;
+    }
+    .hero p { max-width: 620px; color: var(--muted); font-size: 1.15rem; margin-bottom: 2.5rem; }
+    .cta-btn {
+      padding: 0.9rem 2rem; border-radius: 999px; border: none; background: var(--accent);
+      color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(99, 102, 241, 0.65); }
+    .glass-card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
+      padding: 2rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    textarea {
+      width: 100%; min-height: 150px; background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border); border-radius: 14px; padding: 1rem;
+      color: var(--text); font-size: 1rem; resize: vertical; outline: none; margin: 1rem 0;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .analyze-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .privacy-note { font-size: 0.85rem; color: var(--muted); }
+    #result { margin-top: 2rem; display: none; animation: fadeUp 0.4s ease forwards; }
+    .bar-group { margin-top: 1rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .bar-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .helpline {
+      margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px;
+      background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); font-size: 0.95rem;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .stat-num { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-label { color: var(--muted); font-size: 0.9rem; }
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="parallax-bg">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="grid-overlay" id="grid"></div>
+  </div>
+  <section class="hero">
+    <span class="badge">Privacy-First Local AI | Zero Cloud Uploads</span>
+    <h1>Early Distress Signal<br />Detection from Text</h1>
+    <p>An interactive screening prototype analyzing text for <strong>Neutral</strong>, <strong>Stress</strong>, and <strong>Depression</strong> signals locally.</p>
+    <a href="#screener" class="cta-btn">Try the Screener</a>
+  </section>
+  <section id="screener" class="reveal">
+    <div class="glass-card">
+      <h2>Live Local Screener</h2>
+      <p style="color: var(--muted); margin-top: 0.25rem;">Paste a journal entry, note, or sentence below.</p>
+      <textarea id="inputText" placeholder="How are you feeling today?"></textarea>
+      <div class="analyze-row">
+        <span class="privacy-note">Runs locally on <code>localhost:8000</code> — no data leaves your laptop.</span>
+        <button class="cta-btn" id="analyzeBtn" onclick="analyzeText()">Analyze Locally</button>
+      </div>
+      <div id="result">
+        <h3 id="resultTitle" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></h3>
+        <p id="resultMeta" style="color: var(--muted); font-size: 0.9rem;"></p>
+        <div class="bar-group"><div class="bar-label"><span>Neutral</span><span id="valNeutral">0%</span></div><div class="bar-track"><div class="bar-fill" id="barNeutral" style="background: var(--neutral);"></div></div></div>
+        <div class="bar-group"><div class="bar-label"><span>Stress</span><span id="valStress">0%</span></div><div class="bar-track"><div class="bar-fill" id="barStress" style="background: var(--stress);"></div></div></div>
+        <div class="bar-group"><div class="bar-label"><span>Depression</span><span id="valDepression">0%</span></div><div class="bar-track"><div class="bar-fill" id="barDepression" style="background: var(--depression);"></div></div></div>
+        <div id="helplineBox" class="helpline" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+  <section class="reveal">
+    <h2 style="font-size: 1.8rem;">Model Benchmarks</h2>
+    <div class="grid-3">
+      <div class="glass-card"><div class="stat-num" style="color: var(--neutral);">0.8813</div><div class="stat-label">TF-IDF + LinearSVC Baseline (Macro F1)</div></div>
+      <div class="glass-card"><div class="stat-num" style="color: var(--muted);">Pending</div><div class="stat-label">BiLSTM (Dell G15 RTX 3050)</div></div>
+      <div class="glass-card"><div class="stat-num" style="color: var(--muted);">Pending</div><div class="stat-label">DistilBERT (Dell G15 RTX 3050)</div></div>
+    </div>
+  </section>
+  <script>
+    const orb1 = document.getElementById("orb1"), orb2 = document.getElementById("orb2"), grid = document.getElementById("grid");
+    window.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 30, y = (e.clientY / window.innerHeight - 0.5) * 30;
+      orb1.style.transform = 	ranslate(px, px);
+      orb2.style.transform = 	ranslate(px, px);
+    });
+    window.addEventListener("scroll", () => { grid.style.transform = 	ranslateY(px); });
+    const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("visible")), { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    async function analyzeText() {
+      const text = document.getElementById("inputText").value.trim();
+      if (!text) return;
+      const btn = document.getElementById("analyzeBtn");
+      btn.textContent = "Analyzing..."; btn.disabled = true;
+      try {
+        const res = await fetch("http://localhost:8000/predict", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        document.getElementById("result").style.display = "block";
+        document.getElementById("resultTitle").textContent = Detected Signal: ;
+        document.getElementById("resultMeta").textContent = Relative confidence: % | Model: ;
+        ["Neutral", "Stress", "Depression"].forEach((k) => {
+          document.getElementById(al).textContent = ${data.scores[k]}%;
+          document.getElementById(ar).style.width = ${data.scores[k]}%;
+        });
+        const helpline = document.getElementById("helplineBox");
+        helpline.style.display = data.class_id === 0 ? "none" : "block";
+        helpline.innerHTML = "<strong>Support is available.</strong> Tele-MANAS (India): <strong>14416</strong> / KIRAN: <strong>1800-599-0019</strong> (24/7, free, confidential).";
+      } catch {
+        alert("Could not reach http://localhost:8000/predict. Make sure api.py is running!");
+      } finally {
+        btn.textContent = "Analyze Locally"; btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
