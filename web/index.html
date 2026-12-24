@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Early Distress Signal Screener</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234f46e5'/><circle cx='50' cy='50' r='22' fill='none' stroke='white' stroke-width='8'/></svg>" />
   <style>
     :root {
       --bg: #000000;
-      --glass: rgba(255, 255, 255, 0.04);
+      --glass: rgba(255, 255, 255, 0.045);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -16,7 +17,10 @@
       --stress: #f59e0b;
       --depression: #ef4444;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -24,138 +28,548 @@
       overflow-x: hidden;
       line-height: 1.6;
     }
-    .parallax-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.35; transition: transform 0.15s ease-out; }
-    .orb-1 { width: 480px; height: 480px; background: #4f46e5; top: -120px; left: -100px; }
-    .orb-2 { width: 420px; height: 420px; background: #0ea5e9; bottom: -100px; right: -80px; }
+
+    /* Live Interactive Background */
+    .parallax-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .cursor-glow {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(14, 165, 233, 0.12) 35%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.38;
+      transition: transform 0.22s ease-out;
+    }
+    .orb-1 { width: 520px; height: 520px; background: #4f46e5; top: -140px; left: -120px; }
+    .orb-2 { width: 460px; height: 460px; background: #0ea5e9; bottom: -120px; right: -90px; }
+    .orb-3 { width: 320px; height: 320px; background: #a855f7; top: 45%; left: 55%; opacity: 0.18; }
     .grid-overlay {
-      position: absolute; inset: 0;
+      position: absolute;
+      inset: -100px 0;
       background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
                         linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 60px 60px;
+      background-size: 56px 56px;
     }
-    section { max-width: 980px; margin: 0 auto; padding: 6rem 1.5rem; }
-    .hero { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+
+    section {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 5.5rem 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
     .badge {
-      display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--glass); font-size: 0.85rem;
-      color: var(--muted); margin-bottom: 1.5rem; backdrop-filter: blur(10px);
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(10px);
     }
     h1 {
-      font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -0.03em;
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
       background: linear-gradient(135deg, #ffffff 30%, #818cf8 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.25rem;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.25rem;
     }
-    .hero p { max-width: 620px; color: var(--muted); font-size: 1.15rem; margin-bottom: 2.5rem; }
+    .hero p {
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 1.15rem;
+      margin-bottom: 2.5rem;
+    }
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
     .cta-btn {
-      padding: 0.9rem 2rem; border-radius: 999px; border: none; background: var(--accent);
-      color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
-      box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); transition: transform 0.2s, box-shadow 0.2s;
+      padding: 0.85rem 1.9rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
     }
-    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(99, 102, 241, 0.65); }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 42px rgba(99, 102, 241, 0.7); }
+    .cta-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .ghost-btn {
+      padding: 0.85rem 1.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      font-size: 0.95rem;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .ghost-btn:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); }
+
+    /* Glass Card + 3D Tilt */
     .glass-card {
-      background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
-      padding: 2rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2rem;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, border-color 0.2s;
     }
+    .glass-card:hover { border-color: rgba(255, 255, 255, 0.22); }
+
+    /* Controls */
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .presets { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .preset-btn {
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { background: rgba(255,255,255,0.1); }
+    .preset-neutral:hover { border-color: var(--neutral); color: var(--neutral); }
+    .preset-stress:hover { border-color: var(--stress); color: var(--stress); }
+    .preset-depression:hover { border-color: var(--depression); color: var(--depression); }
+
+    select.model-select {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+    }
+    select.model-select option { background: #0f172a; color: #f8fafc; }
+
     textarea {
-      width: 100%; min-height: 150px; background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border); border-radius: 14px; padding: 1rem;
-      color: var(--text); font-size: 1rem; resize: vertical; outline: none; margin: 1rem 0;
+      width: 100%;
+      min-height: 150px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      color: var(--text);
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      margin: 1rem 0;
     }
     textarea:focus { border-color: var(--accent); }
-    .analyze-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+
+    .analyze-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
     .privacy-note { font-size: 0.85rem; color: var(--muted); }
+
     #result { margin-top: 2rem; display: none; animation: fadeUp 0.4s ease forwards; }
     .bar-group { margin-top: 1rem; }
     .bar-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.35rem; }
     .bar-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     .helpline {
-      margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px;
-      background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); font-size: 0.95rem;
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-size: 0.95rem;
     }
+
+    /* Grids */
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
-    .stat-num { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .stat-num { font-size: 2.15rem; font-weight: 700; margin-bottom: 0.25rem; }
     .stat-label { color: var(--muted); font-size: 0.9rem; }
-    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Error Pair Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.7rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--muted); font-weight: 500; }
+
+    .reveal { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
+
   <div class="parallax-bg">
     <div class="orb orb-1" id="orb1"></div>
     <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
     <div class="grid-overlay" id="grid"></div>
+    <canvas id="bgCanvas"></canvas>
   </div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Hero -->
   <section class="hero">
-    <span class="badge">Privacy-First Local AI | Zero Cloud Uploads</span>
+    <span class="badge">Privacy-First Local AI • Zero Cloud Uploads</span>
     <h1>Early Distress Signal<br />Detection from Text</h1>
-    <p>An interactive screening prototype analyzing text for <strong>Neutral</strong>, <strong>Stress</strong>, and <strong>Depression</strong> signals locally.</p>
-    <a href="#screener" class="cta-btn">Try the Screener</a>
+    <p>
+      An interactive NLP research prototype analyzing text for
+      <strong>Neutral</strong>, <strong>Stress</strong>, and <strong>Depression</strong> signals—running
+      entirely on your local device.
+    </p>
+    <div class="btn-row">
+      <a href="#screener" class="cta-btn">Try the Screener</a>
+      <a href="#analysis" class="ghost-btn">View Error Analysis</a>
+    </div>
   </section>
+
+  <!-- Interactive Screener -->
   <section id="screener" class="reveal">
-    <div class="glass-card">
+    <div class="glass-card tilt-card">
       <h2>Live Local Screener</h2>
-      <p style="color: var(--muted); margin-top: 0.25rem;">Paste a journal entry, note, or sentence below.</p>
+      <p style="color: var(--muted); margin-top: 0.25rem;">
+        Pick a sample preset or paste your own text below. Powered by your local FastAPI backend.
+      </p>
+
+      <div class="top-controls">
+        <div class="presets">
+          <button type="button" class="preset-btn preset-neutral" onclick="loadSample('neutral')">Neutral Sample</button>
+          <button type="button" class="preset-btn preset-stress" onclick="loadSample('stress')">Stress Sample</button>
+          <button type="button" class="preset-btn preset-depression" onclick="loadSample('depression')">Depression Sample</button>
+        </div>
+        <select id="modelSelect" class="model-select" title="Select model">
+          <option value="svm">TF-IDF + LinearSVC (Live)</option>
+          <option value="bilstm" disabled>BiLSTM (Train on Dell G15)</option>
+          <option value="distilbert" disabled>DistilBERT (Train on Dell G15)</option>
+        </select>
+      </div>
+
       <textarea id="inputText" placeholder="How are you feeling today?"></textarea>
+
       <div class="analyze-row">
         <span class="privacy-note">Runs locally on <code>localhost:8000</code> — no data leaves your laptop.</span>
-        <button class="cta-btn" id="analyzeBtn" onclick="analyzeText()">Analyze Locally</button>
+        <button type="button" class="cta-btn" id="analyzeBtn" onclick="analyzeText()">Analyze Locally</button>
       </div>
+
       <div id="result">
-        <h3 id="resultTitle" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></h3>
+        <h3 id="resultTitle" style="font-size: 1.5rem; margin-bottom: 0.35rem;"></h3>
         <p id="resultMeta" style="color: var(--muted); font-size: 0.9rem;"></p>
-        <div class="bar-group"><div class="bar-label"><span>Neutral</span><span id="valNeutral">0%</span></div><div class="bar-track"><div class="bar-fill" id="barNeutral" style="background: var(--neutral);"></div></div></div>
-        <div class="bar-group"><div class="bar-label"><span>Stress</span><span id="valStress">0%</span></div><div class="bar-track"><div class="bar-fill" id="barStress" style="background: var(--stress);"></div></div></div>
-        <div class="bar-group"><div class="bar-label"><span>Depression</span><span id="valDepression">0%</span></div><div class="bar-track"><div class="bar-fill" id="barDepression" style="background: var(--depression);"></div></div></div>
+
+        <div class="bar-group">
+          <div class="bar-label"><span>Neutral</span><span id="valNeutral">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barNeutral" style="background: var(--neutral);"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Stress</span><span id="valStress">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barStress" style="background: var(--stress);"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Depression</span><span id="valDepression">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barDepression" style="background: var(--depression);"></div></div>
+        </div>
+
         <div id="helplineBox" class="helpline" style="display:none;"></div>
       </div>
     </div>
   </section>
-  <section class="reveal">
-    <h2 style="font-size: 1.8rem;">Model Benchmarks</h2>
+
+  <!-- Benchmarks -->
+  <section id="benchmarks" class="reveal">
+    <h2 style="font-size: 1.9rem;">Model Benchmarks</h2>
+    <p style="color: var(--muted); margin-top: 0.4rem;">
+      Evaluated on balanced, stratified splits (5,547 total posts: 1,849 per class).
+    </p>
+
     <div class="grid-3">
-      <div class="glass-card"><div class="stat-num" style="color: var(--neutral);">0.8813</div><div class="stat-label">TF-IDF + LinearSVC Baseline (Macro F1)</div></div>
-      <div class="glass-card"><div class="stat-num" style="color: var(--muted);">Pending</div><div class="stat-label">BiLSTM (Dell G15 RTX 3050)</div></div>
-      <div class="glass-card"><div class="stat-num" style="color: var(--muted);">Pending</div><div class="stat-label">DistilBERT (Dell G15 RTX 3050)</div></div>
+      <div class="glass-card tilt-card">
+        <div class="stat-num" style="color: var(--neutral);">0.8813</div>
+        <div class="stat-label">TF-IDF + LinearSVC Baseline (Macro F1)</div>
+      </div>
+      <div class="glass-card tilt-card">
+        <div class="stat-num" style="color: var(--muted);">Pending</div>
+        <div class="stat-label">BiLSTM (Train on Dell G15 RTX 3050)</div>
+      </div>
+      <div class="glass-card tilt-card">
+        <div class="stat-num" style="color: var(--muted);">Pending</div>
+        <div class="stat-label">DistilBERT (Train on Dell G15 RTX 3050)</div>
+      </div>
     </div>
   </section>
+
+  <!-- Error Analysis -->
+  <section id="analysis" class="reveal">
+    <h2 style="font-size: 1.9rem;">Error Analysis (Baseline SVM)</h2>
+    <p style="color: var(--muted); margin-top: 0.4rem;">
+      Breakdown of the 66 misclassifications (11.89%) out of 555 test samples.
+    </p>
+
+    <div class="grid-2">
+      <div class="glass-card tilt-card">
+        <h3>Top Confusion Pairs</h3>
+        <table>
+          <thead>
+            <tr><th>Actual</th><th>Predicted</th><th>Count</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stress</td><td>Neutral</td><td>30</td></tr>
+            <tr><td>Neutral</td><td>Stress</td><td>16</td></tr>
+            <tr><td>Depression</td><td>Neutral</td><td>8</td></tr>
+            <tr><td>Stress</td><td>Depression</td><td>5</td></tr>
+            <tr><td>Depression</td><td>Stress</td><td>4</td></tr>
+            <tr><td>Neutral</td><td>Depression</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="glass-card tilt-card">
+        <h3>Key Observations</h3>
+        <ul style="margin-top: 1rem; padding-left: 1.2rem; color: var(--muted);">
+          <li style="margin-bottom: 0.75rem;">
+            <strong style="color: var(--text);">Largest overlap:</strong> Stress ↔ Neutral accounts for 46 of the 66 errors (69.7%), mostly when posts use subtle or conversational language without explicit stress keywords.
+          </li>
+          <li style="margin-bottom: 0.75rem;">
+            <strong style="color: var(--text);">Context &amp; negation limits:</strong> Linear TF-IDF relies on n-grams rather than sentence order, motivating BiLSTM and DistilBERT.
+          </li>
+          <li>
+            <strong style="color: var(--text);">Low severe miss rate:</strong> Only 8 Depression samples were misclassified as Neutral across the entire 555-sample test split.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 1rem;">
+    Disclaimer: AI-assisted screening prototype for academic research, <strong>not</strong> a clinical diagnosis.
+    In distress? Call <strong>Tele-MANAS (India): 14416</strong> or <strong>KIRAN: 1800-599-0019</strong> (24/7, free, confidential).
+  </section>
+
   <script>
-    const orb1 = document.getElementById("orb1"), orb2 = document.getElementById("orb2"), grid = document.getElementById("grid");
+    const SAMPLES = {
+      neutral: "Today I grabbed pizza with friends, finished my assignment on time, and watched a movie before bed.",
+      stress: "I have three exams back to back tomorrow, barely slept four hours, and I feel completely overwhelmed trying to keep up.",
+      depression: "I feel empty most days, nothing makes me happy anymore, and I just feel alone even when people are around."
+    };
+
+    function loadSample(type) {
+      const box = document.getElementById("inputText");
+      box.value = SAMPLES[type];
+      box.focus();
+    }
+
+    // Smooth cursor tracking for spotlight glow + parallax orbs
+    const orb1 = document.getElementById("orb1");
+    const orb2 = document.getElementById("orb2");
+    const orb3 = document.getElementById("orb3");
+    const grid = document.getElementById("grid");
+    const cursorGlow = document.getElementById("cursorGlow");
+
+    const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+    const glowPos = { x: mouse.x, y: mouse.y };
+
     window.addEventListener("mousemove", (e) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * 30, y = (e.clientY / window.innerHeight - 0.5) * 30;
-      orb1.style.transform = 	ranslate(px, px);
-      orb2.style.transform = 	ranslate(px, px);
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+
+      const x = (e.clientX / window.innerWidth - 0.5) * 65;
+      const y = (e.clientY / window.innerHeight - 0.5) * 65;
+      orb1.style.transform = `translate(${x}px, ${y}px)`;
+      orb2.style.transform = `translate(${-x * 0.9}px, ${-y * 0.9}px)`;
+      orb3.style.transform = `translate(${x * 0.65}px, ${-y * 0.7}px)`;
     });
-    window.addEventListener("scroll", () => { grid.style.transform = 	ranslateY(px); });
-    const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("visible")), { threshold: 0.15 });
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    window.addEventListener("mouseleave", () => { mouse.active = false; });
+
+    window.addEventListener("scroll", () => {
+      grid.style.transform = `translateY(${window.scrollY * 0.18}px)`;
+    });
+
+    // Live interactive particle constellation canvas
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const PARTICLE_COUNT = 65;
+    const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 1.8 + 1
+    }));
+
+    function animateBg() {
+      // Smoothly ease cursor spotlight toward mouse
+      glowPos.x += (mouse.x - glowPos.x) * 0.08;
+      glowPos.y += (mouse.y - glowPos.y) * 0.08;
+      cursorGlow.style.left = `${glowPos.x}px`;
+      cursorGlow.style.top = `${glowPos.y}px`;
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // Subtle attraction/repulsion around cursor
+        if (mouse.active) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 190 && dist > 1) {
+            p.x -= (dx / dist) * 0.55;
+            p.y -= (dy / dist) * 0.55;
+
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 190) * 0.35})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+        ctx.fill();
+
+        // Connect nearby particles
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 120) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - d / 120) * 0.16})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // Subtle 3D tilt on glass cards
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg)";
+      });
+    });
+
+    // Call local FastAPI backend
     async function analyzeText() {
       const text = document.getElementById("inputText").value.trim();
       if (!text) return;
+
       const btn = document.getElementById("analyzeBtn");
-      btn.textContent = "Analyzing..."; btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      btn.disabled = true;
+
       try {
         const res = await fetch("http://localhost:8000/predict", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
         });
         const data = await res.json();
+
         document.getElementById("result").style.display = "block";
-        document.getElementById("resultTitle").textContent = Detected Signal: ;
-        document.getElementById("resultMeta").textContent = Relative confidence: % | Model: ;
+        document.getElementById("resultTitle").textContent = `Detected Signal: ${data.label}`;
+        document.getElementById("resultMeta").textContent =
+          `Relative confidence: ${data.confidence}% • Model: ${data.model}`;
+
         ["Neutral", "Stress", "Depression"].forEach((k) => {
-          document.getElementById(al).textContent = ${data.scores[k]}%;
-          document.getElementById(ar).style.width = ${data.scores[k]}%;
+          document.getElementById(`val${k}`).textContent = `${data.scores[k]}%`;
+          document.getElementById(`bar${k}`).style.width = `${data.scores[k]}%`;
         });
+
         const helpline = document.getElementById("helplineBox");
-        helpline.style.display = data.class_id === 0 ? "none" : "block";
-        helpline.innerHTML = "<strong>Support is available.</strong> Tele-MANAS (India): <strong>14416</strong> / KIRAN: <strong>1800-599-0019</strong> (24/7, free, confidential).";
-      } catch {
+        if (data.class_id === 0) {
+          helpline.style.display = "none";
+        } else {
+          helpline.style.display = "block";
+          helpline.innerHTML =
+            "<strong>Support is available.</strong> Consider talking to a trusted friend, campus counsellor, " +
+            "or <strong>Tele-MANAS (India): 14416</strong> / <strong>KIRAN: 1800-599-0019</strong> (24/7, free, confidential).";
+        }
+      } catch (err) {
         alert("Could not reach http://localhost:8000/predict. Make sure api.py is running!");
       } finally {
-        btn.textContent = "Analyze Locally"; btn.disabled = false;
+        btn.textContent = "Analyze Locally";
+        btn.disabled = false;
       }
     }
   </script>
