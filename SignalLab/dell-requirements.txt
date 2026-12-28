@@ -1,0 +1,4 @@
+# Install the CUDA build of torch separately. This file does not replace it.
+transformers==4.57.6
+safetensors>=0.4.3
+numpy>=1.26,<3

@@ -1,0 +1,13 @@
+__pycache__/
+models/
+data/
+runs/
+.venv/
+.env*
+*.log
+*.csv
+*.joblib
+*.pt
+*.safetensors
+dell-results.json
+web/study.json

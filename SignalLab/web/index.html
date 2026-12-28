@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Lab · Early Distress Signal Screener</title>
+<link rel="stylesheet" href="/web/style.css"><script defer src="/web/lab.js"></script>
+</head>
+<body>
+<header><nav><a class="logo" href="#top"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 16h6l4-11 6 22 6-20 4 9h6" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>Signal Lab</a><a href="#screen">Screener</a><a href="#research">Research</a><a href="#methods">Methods</a><a class="source" href="https://github.com/MandlaBhargav0308/stress-and-depression-detection-using-DL">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero"><canvas aria-hidden="true"></canvas>
+<div class="intro"><small>NLP research &nbsp; / &nbsp; Text classification</small>
+<h1>Early distress<br><em>signal screener.</em></h1>
+<p>Explore how machine learning models detect patterns of stress and depression in English text.</p>
+<a class="primary" href="#screen">Try the screener ↓</a> <a class="more" href="#research">View results ↗</a></div>
+</section>
+<section id="screen">
+<small>01 &nbsp; / &nbsp; Interactive experiment</small><h2>Test a passage</h2>
+<div class="grid">
+<div class="card">
+<div class="picker"><label for="model">Active model</label><select id="model" disabled><option value="svm">TF-IDF + LinearSVC</option></select></div>
+<label for="passage">Your text</label><span id="count">0 / 1500</span>
+<textarea id="passage" maxlength="1500" placeholder="Write a few lines or try a sample below…" spellcheck="false" autocomplete="off"></textarea>
+<div id="examples">Samples </div>
+<p class="note">Use fictional or de-identified text. Analysis sends it to this server. The app doesn’t save passages. Hosting logs may include connection details.</p>
+<div class="row"><button class="primary" id="run">Analyze text →</button><button id="clear">Clear</button></div>
+<p id="status" role="status"></p>
+</div>
+<div class="card">
+<small>Model output</small>
+<h3 id="result" aria-live="polite">Waiting for text</h3>
+<div id="bars"></div>
+<p class="note">These bars compare the model’s scores. They don’t measure your likelihood of having a condition.</p>
+<details id="learn"><summary>Try live learning <span id="updates"></span></summary>
+<p class="note">After analysis, choose the label you’d give this passage. A separate classifier learns word patterns in this tab. Its suggestion appears alongside future results. Refresh to erase it.</p>
+<div id="choices"></div><button id="reset">Forget examples</button></details>
+<p id="adapt" role="status"></p>
+</div></div>
+<aside>For research only. A label can be wrong and cannot diagnose or rule out a condition. For support in India, call <a href="tel:14416">Tele-MANAS 14416</a>. For immediate danger, contact local emergency services.</aside>
+</section>
+<section id="research">
+<small>02 &nbsp; / &nbsp; Research results</small><h2>How well did it perform?</h2>
+<div id="verified" hidden>
+<p id="evalmeta"></p>
+<div class="grid">
+<div class="card"><small>Held-out comparison</small><h3>Macro F1 by model</h3>
+<div id="comparison"></div>
+<p class="note">Each class has equal weight. A higher score indicates better performance on this test split.</p>
+<a href="/web/study.json" download>Download results ↓ JSON</a></div>
+<div class="card"><label for="inspect">Inspect results</label> <select id="inspect"></select>
+<h3 id="evaltitle"></h3><p class="note" id="epoch"></p>
+<table id="evaltable"></table><p class="note">Rows show dataset labels. Columns show predictions.</p>
+<table id="classmetrics"></table>
+</div></div>
+<details><summary>Split counts and validation scores</summary><table id="splits"></table><div id="history"></div></details>
+</div>
+<h3>Original baseline report</h3>
+<p>TF-IDF + LinearSVC on the project’s 555 test passages. These historical figures exclude the live learning experiment.</p>
+<div class="metrics"><div>0.8813<span>Macro F1</span></div><div>489 / 555<span>Correct predictions</span></div><div>66<span>Classification errors</span></div></div>
+<div class="grid"><div class="card"><h3>Where labels overlap</h3><p>Rows show dataset labels. Columns show predictions. Dashes represent correct counts that weren’t reported.</p>
+<table><thead><tr><th>Actual ↓</th><th>Neutral</th><th>Stress</th><th>Depression</th></tr></thead>
+<tbody><tr><th>Neutral</th><td>—</td><td>16</td><td>3</td></tr>
+<tr><th>Stress</th><td>30</td><td>—</td><td>5</td></tr>
+<tr><th>Depression</th><td>8</td><td>4</td><td>—</td></tr></tbody></table>
+<p>46 of 66 errors involved confusion between stress and neutral language. Eight passages labelled depression were classified as neutral.</p>
+<button id="download">Download errors ↓ CSV</button></div>
+<div class="card"><h3>How the models work</h3>
+<p><b>TF-IDF + LinearSVC</b><br>Uses up to 10,000 single words and word pairs. A linear classifier separates the three labels using balanced class weights.</p>
+<p><b>BiLSTM</b><br>Reads up to 128 words in both directions, excluding padding from its average. The training plan uses eight epochs.</p>
+<p><b>DistilBERT</b><br>Uses the surrounding words to interpret a token. The training plan uses four epochs and up to 256 tokens per passage.</p>
+<a href="https://github.com/MandlaBhargav0308/stress-and-depression-detection-using-DL/tree/signal-lab-dell/SignalLab">Explore the experiment code ↗</a></div></div>
+</section>
+<section id="methods"><small>03 &nbsp; / &nbsp; Study notes</small><h2>Methods & limitations</h2>
+<details open><summary>What is the research question?</summary><p>Can contextual models reduce confusion between neutral, stressed and depression-related language compared with a linear baseline? Compare all models on the same held-out split. Macro F1 gives each class equal weight by averaging its individual F1 score.</p></details>
+<details><summary>Dataset and reproducibility</summary><p>The project combines the train and test partitions of <a href="https://aclanthology.org/D19-6213/">Dreaddit</a> with the cleaned Reddit depression CSV. Both negative classes map to Neutral (0). Positive labels map to Stress (1) or Depression (2) by source. The preparation script removes URLs, normalizes whitespace, excludes text shorter than 15 characters, removes exact duplicates and downsamples each class to the smallest class size.</p>
+<p>It then creates a new stratified 80 / 10 / 10 split with seed 42. This differs from the original Dreaddit benchmark. Both neural models use validation macro F1 for checkpoint selection. The separate test split is reserved for reporting. See the <a href="https://github.com/MandlaBhargav0308/stress-and-depression-detection-using-DL/blob/5270b35e9056fcaf5aa7327ed78f8abefd1cb9a3/scripts/prepare_data.py">preparation script</a>.</p>
+<p>Stress and depression examples come from different sources. Models may detect writing styles or cleaning differences instead of distress. Negative source labels don’t establish neutral mental health. Author overlap, near-duplicates, the exact depression dataset citation and redistribution permissions still need verification.</p></details>
+<details><summary>What can this system miss?</summary><p>Negation, sarcasm, dialect, mixed languages and context can change meaning. A passage can describe another person or quote fiction. The model has no clinical history and has no validated clinical use. Avoid using it to decide who receives care.</p></details>
+<details><summary>What changes during live learning?</summary><p>Each teaching click adds a labelled word vector to a nearest-centroid classifier in memory. It compares new passages with those class averages using cosine similarity. It can overfit a few words. No teaching labels are uploaded. It never changes the published baseline. Clear removes the current passage. Forget examples removes all learned vectors.</p></details>
+<details><summary>References and API</summary><p><a href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction">Text features ↗</a> · <a href="https://www.bioinf.jku.at/publications/older/2604.pdf">LSTM paper ↗</a> · <a href="https://arxiv.org/abs/1910.01108">DistilBERT paper ↗</a> · <a href="/docs">API documentation ↗</a></p></details>
+</section></main>
+<footer>Signal Lab &nbsp; / &nbsp; Academic prototype <a href="#top">Back to top ↑</a></footer></body></html>
