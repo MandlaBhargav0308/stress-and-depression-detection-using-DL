@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signal Lab · Screener</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/owner.js"></script>
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"></head>
+<body><canvas id="neurons" aria-hidden="true"></canvas><canvas id="field" aria-hidden="true"></canvas>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14M12 2v20m5-15v10m5-7v4"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v17h18M8 16v-4m5 4V5m5 11V9"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q9 3 2 5v14q7-2 10 1 3-3 10-1V5q-7-2-10 1v14"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.2A9 9 0 0 1 10.8 3 9.1 9.1 0 1 0 21 13.2Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+ <symbol id="pencil" viewBox="0 0 24 24"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M9 15l1-4 8-8a2.2 2.2 0 0 1 3 3l-8 8z"/></symbol>
+ <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 5v5m4-5v5"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="barsIcon" viewBox="0 0 24 24"><path d="M3 5h13M3 12h18M3 19h9" stroke-width="2.5"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+ <symbol id="test" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6l-7 10a1.3 1.3 0 0 0 1 2h16a1.3 1.3 0 0 0 1-2L14 9V3M7 14h10"/></symbol>
+ <symbol id="compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></symbol>
+ <symbol id="learnIcon" viewBox="0 0 24 24"><path d="m1 9 11-6 11 6-11 6zM5 12v5q7 6 14 0v-5m3-2v7"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5"/></symbol>
+</svg>
+<header><div class="wrap head">
+<a class="logo" href="#screen"><svg aria-hidden="true"><use href="#wave"/></svg>Signal Lab</a>
+<nav aria-label="Primary">
+<a href="#screen" aria-current="page"><svg><use href="#wave"/></svg>Screener</a>
+<a href="#research"><svg><use href="#chart"/></svg>Research</a>
+<a href="#manage"><svg><use href="#stack"/></svg>Setup</a>
+<a href="#methods"><svg><use href="#book"/></svg>Guide</a>
+</nav>
+<div class="actions"><button id="online" title="Refresh model status">Connecting</button>
+<button id="phone" aria-label="Get the mobile app" title="Get the mobile app"><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></svg></button>
+<button id="pause" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+<button id="theme" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<main>
+<div class="hero">
+
+<div class="wrap intro"><div class="eyebrow"><span></span> Owner workspace</div>
+<h1 id="headline">Signal screener<span>.</span></h1>
+<p id="subtitle">Explore patterns of stress and depression in English text.</p></div>
+</div>
+<div class="wrap">
+<section id="screenView" aria-label="Signal screener">
+<div class="grid">
+<article class="card input">
+<div class="row"><h2><svg><use href="#pencil"/></svg><label for="passage">Input text</label></h2>
+<button class="quiet" id="clear"><svg><use href="#trash"/></svg>Clear</button></div>
+<div class="editor">
+<textarea autocapitalize="sentences" id="passage" maxlength="1500" placeholder="Write a few lines or choose an example…" spellcheck="false" autocomplete="off" aria-describedby="privacy"></textarea>
+<div class="row"><span id="count">0 / 1,500</span><span class="shortcut">Ctrl + Enter to analyze</span></div></div>
+<div id="examples" class="chips"><span>Examples</span></div>
+<div class="model-label"><label for="modelButton">Active model</label><a href="#manage" id="importLink" hidden>Import Surface models</a></div>
+<div class="controls">
+<button id="modelButton" class="modelButton" type="button" aria-haspopup="dialog" aria-controls="chooser" disabled><svg><use href="#stack"/></svg><span id="chosen">Connecting…</span><svg><use href="#down"/></svg></button>
+<input type="hidden" id="model" value="">
+<button id="run" class="primary" disabled>Analyze text</button>
+</div><p id="modelHint"></p>
+</article>
+<article class="card output" id="output">
+<div class="row"><h2><svg><use href="#barsIcon"/></svg>Model output</h2><span class="pill" id="tag">Idle</span></div>
+<div class="summary" aria-live="polite"><strong id="result">Awaiting input</strong><span id="status">Analyze a passage to see the closest label.</span></div>
+<div id="bars"></div><p class="shift" id="shift" role="status" hidden></p><button id="donate" class="outline" hidden>Contribute a labelled example</button>
+<div class="note"><svg><use href="#info"/></svg><span>Scores show relative model preferences. They don’t measure the likelihood of a condition.</span></div>
+</article>
+</div>
+<div class="card counter" id="counter" hidden><div class="row"><h2>What changes the label?</h2><button id="undo" class="quiet">Undo</button></div>
+<p>Tap a word to remove it and rerun the active model. A change shows sensitivity to this edit.</p>
+<div id="tokens"></div><p id="difference" role="status"></p></div>
+
+<details class="card" id="compare"><summary>Compare models</summary>
+<p id="compareHelp">Compare this passage across the available models. Neural models load only when selected.</p>
+<button id="compareAll" class="primary">Compare models</button><p id="compareMsg" role="status"></p><div class="scroll"><table id="comparison"></table></div></details>
+<section class="card" id="share" hidden>
+<h2>Contribute to research</h2>
+<p>Optional. Use your own fictional or fully anonymized English passage. Remove names, locations, contact details and details that could identify anyone. Automatic checks can miss them.</p>
+<label for="cleaned">Review and edit your passage</label>
+<textarea id="cleaned" maxlength="1500" spellcheck="false" autocomplete="off"></textarea>
+<p id="scrubMsg" role="status"></p>
+<button class="outline" id="rescore">Recheck edited passage</button>
+<p id="donationResult" role="status"></p>
+<label for="target">Your label</label><select id="target"><option value="">Choose a label</option><option value="0">Neutral</option><option value="1">Stress</option><option value="2">Depression</option></select>
+<p>The project owner can review the edited passage, three scores, model version, chosen label, submission day and consent version. Approved examples train a separate experimental classifier. The app removes records aged 90 days or more on the next access. Use your receipt below to withdraw sooner. No name or account ID goes into the example.</p>
+<label class="agree"><input id="agree" type="checkbox">I am 18 or older. I removed identifying details and voluntarily allow research storage and training on this example.</label>
+<div class="buttons"><button id="save" class="primary" disabled>Submit for review</button><button id="cancel" class="outline">Cancel</button></div>
+<p id="saveMsg" role="status"></p></section>
+<p id="privacy" class="privacy">Analysis runs in your browser. Only an explicit contribution saves text for research. Use fictional or anonymized passages.</p>
+</section>
+<section id="researchView" hidden>
+<article class="card"><h2>Public contribution report</h2><p>Show grouped counts, reviewed labels and prediction agreement without opening any passages in the report. Export a summary CSV or print to PDF.</p><a class="outline" href="/report">Open contribution report</a></article>
+<article class="card"><h2>Model evaluation</h2><p id="studyInfo"></p>
+<div class="filters"><select aria-label="Evaluation model" id="evalModel"></select><select aria-label="Evaluation set" id="evalSet"></select></div>
+<p id="studyMetric"></p><div class="scroll"><table id="matrix"></table></div><p id="support"></p><p>Rows are expected labels. Columns are predictions. Recall measures the share of each label that was recognized correctly.</p>
+</article>
+<article id="calibration" class="card"><h2>Automatic retraining</h2>
+<p>Review every contribution for identifiers, duplicate writing and label quality. Approve only suitable examples. Each tuned model learns a correction to its scores after 10 approved, distinct public examples per label. One in five per label is held out. The original model weights stay private and unchanged.</p>
+<p>A candidate goes live only if held-out macro F1 gains at least one point, log loss falls and no class loses recall. Scores here compare each fitted correction with its original model on the same examples.</p>
+<div id="fits" role="status"></div><button class="outline" id="pauseFit" disabled>Loading…</button></article>
+<article class="card"><h2>Research inbox</h2><p id="queueNote">Only the private owner can review contributions.</p><button id="refresh" class="outline">Refresh inbox</button><div id="queue"></div></article>
+<article class="card" id="learning" hidden><h2>Private learning experiment</h2><p id="learnStatus"></p><p>A separate word classifier for owner-only examples learns from approved contributions and the model’s leading label. Five approved passages per class unlock a private comparison. This minimum is for experimentation and does not establish accuracy. Saved screeners remain unchanged.</p>
+<button id="tryLearn" class="outline" disabled>Test on the last analyzed passage</button><p id="learnResult" role="status"></p></article>
+<article class="card"><h2>Withdraw an example</h2><p>Enter the receipt given after contributing. Withdrawal removes the saved example and excludes it from subsequent training.</p>
+<input id="receipt" type="text" autocomplete="off" aria-label="Receipt" placeholder="Paste your receipt"><button class="outline" id="withdraw">Withdraw</button><p id="withdrawResult" role="status"></p></article>
+</section>
+<section id="manageView" hidden>
+<article class="card" id="transfer"><h2>Private model import</h2><p id="owner"></p>
+
+<div id="install" hidden>
+<ol><li>On the Surface, extract <a href="/SignalLab-Transfer.zip" download>SignalLab-Transfer.zip</a> and run <b>Export-Tuned.cmd</b>.</li>
+<li>Choose the resulting <b>SignalLab.slpack</b> below. Keep the page open during verification and upload.</li>
+<li>On your phone, open Setup and sign in to the owner workspace. No running laptop is required.</li></ol>
+<p>Only import your own trusted export. It contains vocabulary fragments, encoder weights, tuned classifiers and aggregate scores. Keep it private. No training CSV is included. A successful new upload replaces the previous hosted pack.</p>
+<input type="file" id="pack" accept=".slpack"><button class="primary" id="import" disabled>Verify and import</button>
+<progress max="100" value="0" id="uploadProgress" hidden></progress><p id="uploadState" role="status"></p>
+</div></article>
+<article class="card"><h2>Use on your phone</h2><p>Open the public screener on your phone or add it to your home screen. No account is required.</p>
+<button id="phoneSetup" class="primary">Get the mobile app</button></article>
+</section>
+<section id="methodsView" hidden>
+<article class="card"><h2>How to use Signal Lab</h2><p>Choose an English passage and tap Analyze text. The largest relative score determines the displayed label. Try a different phrasing or remove a word to explore sensitivity. Different models can give different answers.</p>
+<p>For the smallest download use the tuned SVM. A first BiLSTM prediction loads about 10 MB more. DistilBERT needs about 265 MB more and substantial memory. Use Wi-Fi on mobile. The app retains models in memory until the page closes or reloads.</p></article>
+<details class="card" open><summary>Models and validation</summary><p>The Pilot SVM and Pilot Logistic models use the same 150 fictional training passages. They learn different decision rules. Both were tuned using topic-grouped cross-validation. Importing your private run replaces the two pilots with three tuned classifiers. The imported SVM uses word and character features. The other two classifiers add features from frozen BiLSTM and DistilBERT encoders. Each uses its own tuned linear head.</p>
+<p>Project data combine stress and depression material from different sources. The models may recognize source style. Validation passages were reused during development. Short passages, negation and mixed languages can be difficult. Collect an independently reviewed, balanced sample before relying on these results.</p></details>
+<details class="card"><summary>Data and consent</summary><p>Public visitors can request server-side predictions or choose a local pilot. Only the owner workspace can access the imported models or research inbox. Analysis, comparisons and edits run locally. The contribution form is optional. A project owner reviews each submission before training. The separate learning experiment sends its explicitly requested test passage to the private server for a transient prediction. That test is not saved.</p><p>Keep your withdrawal receipt private. The app stores theme and motion preferences locally. Hosting and sign-in services may process connection and account information.</p></details>
+</section>
+<aside>Research only. The scores cannot diagnose or rule out a condition.</aside>
+<footer class="row"><span><a href="/">Public screener</a> · <a href="/signout-with-chatgpt?return_to=%2F" target="_top">Sign out</a></span><a href="#methods">Study guide</a></footer>
+</div></main><dialog id="chooser" aria-labelledby="modelTitle">
+<div class="row"><h2 id="modelTitle">Choose a model</h2><button class="dismiss" aria-label="Close model selection">×</button></div>
+<p id="choiceInfo"></p><div id="modelList"></div>
+<a href="#manage" id="moreModels" hidden>Set up SVM, BiLSTM and DistilBERT</a>
+</dialog>
+<dialog id="getApp" aria-labelledby="phoneTitle">
+<div class="row"><h2 id="phoneTitle">Signal Lab on your phone</h2><button class="dismiss" aria-label="Close mobile setup">×</button></div>
+<div class="phoneBody"><img id="qr" width="180" height="180" alt="QR code to open the public Signal Lab screener" src="/phone.svg">
+<div><p id="phoneNote">Scan this code to open the public screener on your phone.</p>
+<button class="primary" id="addPhone" hidden>Install app</button>
+<button class="outline" id="copyLink">Copy public link</button><p id="copied" role="status"></p></div></div>
+<div class="phoneSteps"><h3>Android · Chrome</h3><p>Open the three-dot menu, tap <b>Add to Home screen</b>, then choose <b>Install</b> or create a shortcut.</p>
+<h3>iPhone · Safari</h3><p>Tap <b>Share</b>, then <b>Add to Home Screen</b>. Turn on <b>Open as Web App</b> if available and tap <b>Add</b>.</p></div>
+<p class="muted">Public screener · Internet required · No sign-in needed.</p></dialog></body></html>

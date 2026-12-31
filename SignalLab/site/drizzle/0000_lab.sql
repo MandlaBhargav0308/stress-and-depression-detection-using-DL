@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), manager TEXT NOT NULL, active TEXT, summary TEXT, staged TEXT, parts INTEGER);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, receipt TEXT NOT NULL UNIQUE, run TEXT NOT NULL, kind TEXT NOT NULL, a INTEGER NOT NULL, b INTEGER NOT NULL, c INTEGER NOT NULL, target INTEGER NOT NULL CHECK (target BETWEEN 0 AND 2), day INTEGER NOT NULL, protocol INTEGER NOT NULL, passage TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0, signature TEXT NOT NULL UNIQUE);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS training ON feedback(run,kind,day);

@@ -1,5 +1,9 @@
 # Signal Lab | Early Distress Signal Screener
 
+**[Hosted Signal Lab source and local preview](site/README.md)** · [Open the live site](https://signal-lab-neurons.hillybeach512.chatgpt.site/)
+
+The `site` directory contains the responsive hosted app. The instructions below cover the Windows training and evaluation workflow.
+
 This folder adds a Windows workflow for training on a Dell G15 and evaluating and presenting results on a Surface. The original scripts and app at the repository root are unchanged. Use this folder’s launchers for new runs.
 
 This is a research prototype for classifying English passages. It cannot diagnose people or assess whether they are safe. Use invented examples in demonstrations.

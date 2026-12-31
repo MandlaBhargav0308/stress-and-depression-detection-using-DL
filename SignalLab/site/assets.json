@@ -1,0 +1,74 @@
+{
+  "/DM-Sans-LICENSE.txt": [
+    "text/plain",
+    "DM-Sans-LICENSE.txt"
+  ],
+  "/manifest.webmanifest": [
+    "application/manifest+json",
+    "manifest.webmanifest"
+  ],
+  "/style.css": [
+    "text/css",
+    "style.css"
+  ],
+  "/icon-192.png": [
+    "image/png",
+    "icon-192.png"
+  ],
+  "/lab.js": [
+    "text/javascript;charset=utf-8",
+    "lab.js"
+  ],
+  "/": [
+    "text/html;charset=utf-8",
+    "index.html"
+  ],
+  "/engine.js": [
+    "text/javascript;charset=utf-8",
+    "engine.js"
+  ],
+  "/icon-512.png": [
+    "image/png",
+    "icon-512.png"
+  ],
+  "/DMSans_400Regular.woff": [
+    "font/woff",
+    "DMSans_400Regular.woff"
+  ],
+  "/DMSans_700Bold.woff": [
+    "font/woff",
+    "DMSans_700Bold.woff"
+  ],
+  "/phone.svg": [
+    "image/svg+xml",
+    "phone.svg"
+  ],
+  "/sw.js": [
+    "text/javascript;charset=utf-8",
+    "sw.js"
+  ],
+  "/owner": [
+    "text/html;charset=utf-8",
+    "owner.html"
+  ],
+  "/owner.js": [
+    "text/javascript;charset=utf-8",
+    "owner.js"
+  ],
+  "/owner-engine.js": [
+    "text/javascript;charset=utf-8",
+    "owner-engine.js"
+  ],
+  "/report": [
+    "text/html;charset=utf-8",
+    "report.html"
+  ],
+  "/report.js": [
+    "text/javascript;charset=utf-8",
+    "report.js"
+  ],
+  "/report.css": [
+    "text/css;charset=utf-8",
+    "report.css"
+  ]
+}
