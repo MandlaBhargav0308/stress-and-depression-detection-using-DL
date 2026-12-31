@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Signal Lab · Contribution report</title>
+<link rel="stylesheet" href="/report.css"><script src="/report.js" defer></script>
+</head><body><main>
+<header><div class="brand"><svg viewBox="0 0 36 32" width="34" height="30" aria-hidden="true"><path d="M3 14v5M10 7v18M17 2v28M24 7v18M31 12v8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Signal Lab</div>
+<div class="actions"><a href="/owner#research">Owner workspace</a><button id="invite">Invite participants</button></div></header>
+<section class="intro"><div><span class="tag">Research · Voluntary submissions</span><h1>Contribution report</h1><p id="range">Loading current counts…</p></div>
+<div class="actions"><button id="refresh">Refresh</button><button id="csv" disabled>Export CSV</button><button id="print" disabled>Print / PDF</button></div></section>
+<section id="filters"><label>Period<select id="days"><option value="90">Last 90 days</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label>
+<label>Model<select id="model"><option value="all">All tuned models</option><option value="svm">SVM</option><option value="bilstm">BiLSTM</option><option value="distilbert">DistilBERT</option></select></label>
+<label>Version<select id="scope"><option value="all">All runs</option><option value="active">Current run</option></select></label></section>
+<p id="error" role="alert" hidden>Couldn’t refresh the report. <a target="_top" href="/signin-with-chatgpt?return_to=%2Freport">Sign in as owner</a> or try again.</p>
+<div id="results" hidden>
+<section class="metrics" aria-live="polite">
+<div>Submitted<strong id="total"></strong></div><div>Pending review<strong id="pending"></strong></div>
+<div>Approved<strong id="approved"></strong></div><div>Label agreement<strong id="agreement"></strong></div></section>
+<section id="empty" hidden></section>
+<div class="pair">
+<section><h2>Contributor labels</h2><p>Approved examples by selected label</p><div id="bars"></div></section>
+<section><h2>Contributor vs. model</h2><p>Rows show chosen labels. Columns show predictions.</p>
+<div class="scroll"><table id="matrix" aria-label="Prediction counts by contributor label"></table></div></section>
+</div>
+<section class="breakdown"><h2>Results by model</h2><div class="scroll"><table id="byModel" aria-label="Review and agreement by model"></table></div>
+<p id="math"></p></section>
+<section class="notes"><h2>How to read these results</h2>
+<p>Each entry is one voluntary submission. One person may submit several examples. The study does not count unique people or ordinary analyses. Pending examples count only toward submissions and review totals.</p>
+<p>Agreement compares the participant’s chosen label with the highest original model score for the edited passage. Ties in rounded scores are excluded. These self-selected examples can include fictional writing. Agreement is not clinical accuracy or a measure of how many people have a condition.</p>
+<p>Owner tests, withdrawn records and expired records are excluded. The report shows aggregate counts only. Figures can change as examples are reviewed or removed.</p></section></div>
+<footer>Signal Lab · English text classification study</footer></main>
+<dialog id="invitation"><h2>Invite participants</h2><p>Share the public screener. Use a fictional passage with a tuned model, then choose <b>Contribute a labelled example</b>. Review the passage, pick a label and submit only with consent. Participation is optional for adults.</p>
+<img src="/phone.svg" alt="QR code for the public screener" width="185" height="185"><p><a href="/" id="publicLink" target="_blank" rel="noopener">Open public screener</a></p>
+<div class="actions"><button id="copy">Copy public link</button><button id="close">Close</button></div></dialog>
+</body></html>
